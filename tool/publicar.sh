@@ -7,6 +7,8 @@ version=$1 notas=$2; shift 2
 repo=jorgemilioh/eme_rep
 api=https://api.github.com/repos/$repo
 
+datos=$(cygpath -m "$(mktemp)"); trap 'rm -f "$datos"' EXIT
+
 # La clave solo pasa de git a curl: ni se enseña ni se guarda, y no aparece entre los argumentos.
 clave=$(printf 'protocol=https\nhost=github.com\n\n' | GCM_INTERACTIVE=never GIT_TERMINAL_PROMPT=0 git credential fill | sed -n 's/^password=//p')
 [ -n "$clave" ] || { echo "git no tiene sesión de GitHub en este equipo" >&2; exit 1; }
@@ -14,9 +16,10 @@ github() { printf 'header = "Authorization: Bearer %s"\n' "$clave" | curl -sS --
 leer() { perl -MJSON::PP -e 'local $/; my $d = decode_json(<STDIN>); print $d->{$ARGV[0]} // ""' "$1"; }
 
 git ls-remote --exit-code origin "refs/tags/v$version" >/dev/null || { echo "Falta subir la etiqueta v$version" >&2; exit 1; }
-nueva=$(perl -MJSON::PP -e 'local $/; open my $f, "<:encoding(UTF-8)", $ARGV[1] or die $!;
+perl -MJSON::PP -e 'local $/; open my $f, "<:encoding(UTF-8)", $ARGV[1] or die $!;
   print JSON::PP->new->ascii->encode({tag_name => "v$ARGV[0]", name => "Eme Rep $ARGV[0]", body => <$f>, draft => JSON::PP::true})' \
-  "$version" "$notas" | github -X POST --data-binary @- "$api/releases") || { echo "$nueva" >&2; exit 1; }
+  "$version" "$notas" > "$datos"
+nueva=$(github -X POST --data-binary "@$datos" "$api/releases") || { echo "$nueva" >&2; exit 1; }
 id=$(leer id <<<"$nueva")
 
 for archivo in "$@"; do

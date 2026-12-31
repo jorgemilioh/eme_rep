@@ -50,11 +50,11 @@ try {
   $con = '--ks', $clave, '--ks-key-alias', 'emerep', '--ks-pass', 'env:EMEREP_CLAVE'
 
   # La clave de antes da paso a esta: así Android la acepta como actualización y no se pierde
-  # nada. No sirve para nada más, ni para volver atrás.
+  # nada. Van los permisos que da apksigner: sin el de "permission", Android la rechaza con un
+  # «conflicto con un paquete», porque la app declara un permiso propio. No deja volver a la de antes.
   if (-not (Test-Path $historial)) {
     Invoke-Signer rotate --out $historial `
       --old-signer --ks $Antigua --ks-key-alias androiddebugkey --ks-pass pass:android `
-      --set-installed-data true --set-shared-uid false --set-permission false --set-rollback false --set-auth false `
       --new-signer @con
   }
   ConvertTo-SecureString $env:EMEREP_CLAVE -AsPlainText -Force | ConvertFrom-SecureString | Set-Content $recordada

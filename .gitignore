@@ -13,3 +13,7 @@ claves.json
 *.aab
 *.exe
 *.msi
+# Ni las claves de firma
+*.p12
+*.jks
+*.keystore

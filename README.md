@@ -27,6 +27,13 @@ flutter build windows --release --split-debug-info=build/simbolos --dart-define-
 ISCC.exe /DVersion=0.15.0 "/DRuntime=<carpeta Microsoft.VC145.CRT>" windows/instalador.iss
 ```
 
+Ese APK lleva la clave de pruebas de quien lo compila. Para repartirlo se firma con la de la app, que
+solo tiene su autor; la primera vez, este programa la crea:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\firmar.ps1 -Apk <archivo>
+```
+
 `claves.json` no está en el repositorio: `{"ACOUSTID": "<clave de la aplicación>"}`, de
 https://acoustid.org/my-applications. Sin ella la app funciona igual, pero no ofrece reconocer por
 el sonido.

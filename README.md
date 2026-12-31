@@ -7,6 +7,12 @@
 Reproductor de música local para Windows y Android. La interfaz es Flutter (`lib/`), la biblioteca
 es Rust (`core/`, con el puente en `rust/`) y el sonido, libmpv.
 
+## Descargar
+
+El APK de cada versión está en [Releases](https://github.com/jorgemilioh/eme_rep/releases/latest), para
+Android 11 o posterior en móviles de 64 bits (arm64). Cada versión se instala encima de la anterior y
+conserva los datos. Android avisa de que la app es desconocida porque no viene de Google Play.
+
 El nombre visible es Eme Rep; por dentro sigue siendo `reproductor`. El identificador de Android y
 los campos CompanyName y ProductName de `windows/runner/Runner.rc` no se cambian: con otros, la
 app empezaría de cero en cada equipo.
@@ -40,6 +46,9 @@ el sonido.
 
 `build/simbolos` hace falta para leer un informe de error de esa misma compilación
 (`flutter symbolize`).
+
+Con cada APK se publican las licencias de lo que lleva dentro, que reúne
+`dart run tool/avisos.dart <archivo.apk> <salida.txt>`.
 
 ## Temas y reproductores
 

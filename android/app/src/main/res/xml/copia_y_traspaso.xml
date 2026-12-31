@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Desde Android 12. La clave personal de AcoustID no sale del dispositivo. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="acoustid.json" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="acoustid.json" />
+    </device-transfer>
+</data-extraction-rules>

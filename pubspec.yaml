@@ -1,0 +1,84 @@
+name: reproductor
+description: "Reproductor de música local, rápido y personalizable."
+publish_to: 'none'
+version: 0.15.0+20
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  file_selector_platform_interface: ^2.7.0
+  file_selector_windows: ^0.9.3+6
+  flutter:
+    sdk: flutter
+  flutter_rust_bridge: 2.13.0
+  material_ui: ^1.1.0
+  mpv_audio_kit: 0.9.6
+  path_provider: ^2.1.7
+  reproductor_bridge:
+    path: rust_builder
+  url_launcher: ^6.3.3
+  yaml: ^3.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/letras/OFL.txt
+  # De Google Fonts, sin modificar. Solo se lee la del tema puesto.
+  fonts:
+    - family: Archivo
+      fonts:
+        - asset: assets/letras/Archivo-400.ttf
+        - asset: assets/letras/Archivo-700.ttf
+          weight: 700
+    - family: AtkinsonHyperlegible
+      fonts:
+        - asset: assets/letras/AtkinsonHyperlegible-400.ttf
+        - asset: assets/letras/AtkinsonHyperlegible-700.ttf
+          weight: 700
+    - family: BarlowCondensed
+      fonts:
+        - asset: assets/letras/BarlowCondensed-400.ttf
+        - asset: assets/letras/BarlowCondensed-700.ttf
+          weight: 700
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/letras/BricolageGrotesque-400.ttf
+        - asset: assets/letras/BricolageGrotesque-700.ttf
+          weight: 700
+    - family: Fredoka
+      fonts:
+        - asset: assets/letras/Fredoka-400.ttf
+        - asset: assets/letras/Fredoka-700.ttf
+          weight: 700
+    - family: Marcellus
+      fonts:
+        - asset: assets/letras/Marcellus-400.ttf
+    - family: NunitoSans
+      fonts:
+        - asset: assets/letras/NunitoSans-400.ttf
+        - asset: assets/letras/NunitoSans-700.ttf
+          weight: 700
+    - family: Outfit
+      fonts:
+        - asset: assets/letras/Outfit-400.ttf
+        - asset: assets/letras/Outfit-700.ttf
+          weight: 700
+    - family: PixelifySans
+      fonts:
+        - asset: assets/letras/PixelifySans-400.ttf
+        # La negrita cierra la C y la confunde con la O: se usa siempre la normal.
+        - asset: assets/letras/PixelifySans-400.ttf
+          weight: 700
+    - family: ZillaSlab
+      fonts:
+        - asset: assets/letras/ZillaSlab-400.ttf
+        - asset: assets/letras/ZillaSlab-700.ttf
+          weight: 700

@@ -1,0 +1,24 @@
+[package]
+name = "reproductor_core"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+lofty = "0.26"
+rusqlite = { version = "0.44", features = ["bundled", "collation"] }
+walkdir = "3.1"
+rayon = "1.12"
+fast_image_resize = { version = "6.2", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "gif"] }
+blake3 = "1"
+thiserror = "2"
+rusty-chromaprint = "0.3"
+symphonia = { version = "0.6", default-features = false, features = ["aac", "aiff", "alac", "caf", "flac", "isomp4", "mkv", "mp1", "mp2", "mp3", "ogg", "pcm", "adpcm", "vorbis", "wav", "id3v2", "opt-simd"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"

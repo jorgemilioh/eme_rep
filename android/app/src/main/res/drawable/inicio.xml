@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El icono tal como lo enseña Android 12 al abrir la app, para los móviles que no lo hacen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/marca"
+        android:pathData="M54,18a36,36 0,1 1,0 72a36,36 0,1 1,0 -72z" />
+    <group
+        android:scaleX="0.24"
+        android:scaleY="0.24"
+        android:translateX="25.2"
+        android:translateY="25.32">
+        <path
+            android:pathData="M46,170V126a25,25 0,0 1,50 0V170V94a25,25 0,0 1,50 0V170V140a24,24 0,0 1,48 0V170"
+            android:strokeColor="@color/tinta"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="22" />
+    </group>
+</vector>

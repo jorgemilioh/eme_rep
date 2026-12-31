@@ -1,0 +1,15 @@
+target/
+.dart_tool/
+build/
+.idea/
+*.iml
+.flutter-plugins-dependencies
+logs/
+entregas/
+# La clave de AcoustID
+claves.json
+# Los compilados no van en el repositorio
+*.apk
+*.aab
+*.exe
+*.msi

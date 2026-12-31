@@ -1,0 +1,63 @@
+[package]
+name = "reproductor_bridge"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+anyhow = "1"
+# Sin los avisos por el registro del sistema, que nadie lee y traían media docena de bibliotecas.
+flutter_rust_bridge = { version = "=2.13.0", default-features = false, features = ["anyhow", "dart-opaque", "portable-atomic", "rust-async", "thread-pool"] }
+reproductor_core = { path = "../core" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+
+# Reconocer una canción por su sonido y leer etiquetas: ahí manda el disco, no el procesador.
+[profile.release.package.lofty]
+opt-level = "s"
+[profile.release.package.rubato]
+opt-level = "s"
+[profile.release.package.realfft]
+opt-level = "s"
+[profile.release.package.rustfft]
+opt-level = "s"
+[profile.release.package.rusty-chromaprint]
+opt-level = "s"
+[profile.release.package.symphonia-bundle-flac]
+opt-level = "s"
+[profile.release.package.symphonia-bundle-mp3]
+opt-level = "s"
+[profile.release.package.symphonia-codec-aac]
+opt-level = "s"
+[profile.release.package.symphonia-codec-adpcm]
+opt-level = "s"
+[profile.release.package.symphonia-codec-alac]
+opt-level = "s"
+[profile.release.package.symphonia-codec-pcm]
+opt-level = "s"
+[profile.release.package.symphonia-codec-vorbis]
+opt-level = "s"
+[profile.release.package.symphonia-common]
+opt-level = "s"
+[profile.release.package.symphonia-core]
+opt-level = "s"
+[profile.release.package.symphonia-format-caf]
+opt-level = "s"
+[profile.release.package.symphonia-format-isomp4]
+opt-level = "s"
+[profile.release.package.symphonia-format-mkv]
+opt-level = "s"
+[profile.release.package.symphonia-format-ogg]
+opt-level = "s"
+[profile.release.package.symphonia-format-riff]
+opt-level = "s"
+[profile.release.package.symphonia-metadata]
+opt-level = "s"

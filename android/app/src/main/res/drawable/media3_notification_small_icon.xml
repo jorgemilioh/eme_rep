@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El de la notificación. Con este nombre, sustituye al que trae la biblioteca de audio. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.12"
+        android:scaleY="0.12"
+        android:translateX="-2.4"
+        android:translateY="-2.34">
+        <path
+            android:pathData="M46,170V126a25,25 0,0 1,50 0V170V94a25,25 0,0 1,50 0V170V140a24,24 0,0 1,48 0V170"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="25" />
+    </group>
+</vector>

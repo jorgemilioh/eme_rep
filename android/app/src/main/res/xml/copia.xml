@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11. La clave personal de AcoustID no sale del dispositivo. -->
+<full-backup-content>
+    <exclude domain="file" path="acoustid.json" />
+</full-backup-content>

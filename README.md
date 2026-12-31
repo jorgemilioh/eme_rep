@@ -52,3 +52,9 @@ flutter test integration_test/<nombre>_test.dart -d windows --dart-define=MUSICA
 ```
 
 `tool/medir.dart` mide el arranque, el desplazamiento y lo que cuesta cada reproductor; `tool/iconos.dart` dibuja los iconos.
+
+## Licencia
+
+Copyright (C) 2026 jorgemilioh. Eme Rep es software libre, con la licencia GPL-3.0: el texto completo
+está en [LICENSE](LICENSE). Lo que viene de otros conserva la suya: las letras de `assets/letras/`
+(OFL) y `rust_builder/cargokit/`.

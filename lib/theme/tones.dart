@@ -300,10 +300,12 @@ class ShadeBlock extends InheritedWidget {
 }
 
 abstract final class Texts {
+  static AppFont get _titles =>
+      AppTheme.current.titleFont ?? AppTheme.current.font;
   static TextStyle get title => TextStyle(
     fontSize: 32,
     height: 1.15,
-    fontWeight: FontWeight.w700,
+    fontWeight: _titles.titles,
     letterSpacing: -.6,
     fontFamily: AppTheme.current.titleFont?.family,
     color: Tones.titled ? Tones.titles : null,

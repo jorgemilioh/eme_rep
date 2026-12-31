@@ -159,7 +159,6 @@ class _Front extends StatelessWidget {
                       ),
                       height: 1.02,
                       letterSpacing: -1.6,
-                      fontWeight: FontWeight.w800,
                       color: Tones.titlesOn(shade),
                     ),
                   ),

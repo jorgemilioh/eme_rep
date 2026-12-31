@@ -74,9 +74,6 @@ flutter:
     - family: PixelifySans
       fonts:
         - asset: assets/letras/PixelifySans-400.ttf
-        # La negrita cierra la C y la confunde con la O: se usa siempre la normal.
-        - asset: assets/letras/PixelifySans-400.ttf
-          weight: 700
     - family: ZillaSlab
       fonts:
         - asset: assets/letras/ZillaSlab-400.ttf

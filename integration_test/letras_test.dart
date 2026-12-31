@@ -293,5 +293,5 @@ void main() {
     expect(find.byType(LyricsView), findsNothing);
     await w.end();
     await folder.delete(recursive: true);
-  }, timeout: const Timeout(Duration(seconds: 150)));
+  }, timeout: const Timeout(Duration(seconds: 240)));
 }

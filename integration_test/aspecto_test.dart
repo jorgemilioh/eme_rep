@@ -155,6 +155,16 @@ void main() {
     await w.themes.pick(AppTheme.included.firstWhere((t) => t.name == 'Eme'));
     await rest();
     await w.shot('a-4-eme-pc');
+    // Las letras que solo vienen en normal no se engruesan.
+    await w.size(390, 844);
+    for (final name in ['Recreativa', 'Teatro']) {
+      await w.themes.pick(AppTheme.included.firstWhere((t) => t.name == name));
+      await rest();
+      await w.shot('a-4-$name');
+    }
+    await w.size(1280, 720);
+    await w.themes.pick(AppTheme.included.firstWhere((t) => t.name == 'Eme'));
+    await rest();
 
     // ── Velocidad, con el ratón en el panel ──────────────────────────
     // Lo que dice el motor, no la app.

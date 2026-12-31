@@ -30,6 +30,13 @@ enum AppFont {
 
   String? get family =>
       Platform.isAndroid && _android != _same ? _android : _windows;
+
+  /// El grosor de los títulos. Las que solo vienen en normal no se engruesan a la fuerza: se
+  /// emborronan, y en Pixelify la C parece una O.
+  FontWeight get titles => switch (this) {
+    pixelify || marcellus => FontWeight.w400,
+    _ => FontWeight.w700,
+  };
 }
 
 enum Density {

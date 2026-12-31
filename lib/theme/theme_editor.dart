@@ -1030,7 +1030,7 @@ class _ThemeTile extends StatelessWidget {
                           textScaler: TextScaler.noScaling,
                           style: TextStyle(
                             fontSize: 24,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: (theme.titleFont ?? theme.font).titles,
                             fontFamily: (theme.titleFont ?? theme.font).family,
                             color: text,
                           ),

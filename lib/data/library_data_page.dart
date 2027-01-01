@@ -9,6 +9,7 @@ import '../src/rust/api/library.dart';
 import '../theme/tones.dart';
 import 'choose_page.dart';
 import 'data_model.dart';
+import 'fixed_page.dart';
 import 'review_page.dart';
 import 'song_data.dart';
 import 'sound_page.dart';
@@ -109,12 +110,17 @@ class LibraryDataPage extends StatelessWidget {
             ],
             if (data.fixed.isNotEmpty) ...[
               const GroupTitle('Ya corregido'),
-              _text(songs(data.fixed.length)),
+              _text(
+                data.fixed.length == 1
+                    ? '1 canción. Puedes volver a sus datos de antes.'
+                    : '${songs(data.fixed.length)}. Puedes elegir en cuáles '
+                          'vuelven los datos de antes.',
+              ),
               const SizedBox(height: 12),
               _button(
                 QuietButton(
-                  'Volver a los datos de antes',
-                  busy ? null : () => _undoAll(context, data),
+                  'Ver canciones',
+                  busy ? null : () => _undo(context, data),
                 ),
               ),
             ],
@@ -226,16 +232,19 @@ class LibraryDataPage extends StatelessWidget {
     if (chosen != null) await data.searchIn(chosen);
   }
 
-  Future<void> _undoAll(BuildContext context, DataModel data) async {
+  Future<void> _undo(BuildContext context, DataModel data) async {
+    final chosen = await showFixed(context);
+    if (chosen == null || !context.mounted) return;
     final yes = await confirm(
       context,
       title: '¿Volver a los datos de antes?',
       detail:
-          'Se quita lo corregido en ${songs(data.fixed.length)}, y sus '
-          'archivos quedan como estaban al principio.',
+          'Se quita lo corregido en ${songs(chosen.length)}, y '
+          '${chosen.length == 1 ? 'su archivo queda como estaba' : 'sus '
+                    'archivos quedan como estaban'} al principio.',
       action: 'Volver',
     );
-    if (yes) await data.undo(data.fixed);
+    if (yes) await data.undo(chosen);
   }
 
   static Widget _found(BuildContext context, DataModel data, Pending p) {

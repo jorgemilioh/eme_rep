@@ -30,7 +30,7 @@ flutter build apk --release --target-platform android-arm64 --split-debug-info=b
 
 # Windows, y después su instalador con Inno Setup 6
 flutter build windows --release --split-debug-info=build/simbolos --dart-define-from-file=claves.json
-ISCC.exe /DVersion=0.15.0 "/DRuntime=<carpeta Microsoft.VC145.CRT>" windows/instalador.iss
+ISCC.exe /DVersion=0.16.0 "/DRuntime=<carpeta Microsoft.VC145.CRT>" windows/instalador.iss
 ```
 
 Ese APK lleva la clave de pruebas de quien lo compila. Para repartirlo se firma con la de la app, que
@@ -49,6 +49,8 @@ el sonido.
 
 Con cada APK se publican las licencias de lo que lleva dentro, que reúne
 `dart run tool/avisos.dart <archivo.apk> <salida.txt>`.
+En la app están en Ajustes, «Acerca de y licencias»: las de Rust salen de `assets/licencias.txt`, que se rehace
+con `dart run tool/avisos.dart` al cambiar las dependencias.
 
 ## Temas y reproductores
 

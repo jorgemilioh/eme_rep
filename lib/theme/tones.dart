@@ -5,6 +5,61 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 
+/// [theme] con los colores que salen de la carátula ya puestos. Cada uno lleva el tono de [rgb] y la
+/// luz que le toca: el fondo sigue siendo claro u oscuro como el del tema.
+AppTheme dressed(AppTheme theme, int? rgb) {
+  if (theme.dyed.isEmpty) return theme;
+  if (rgb == null) {
+    // La tarjeta de los mandos no aparece y desaparece según la canción tenga carátula.
+    return theme.panel == null && theme.dyed.contains(Dye.panel)
+        ? theme.copyWith(
+            name: theme.name,
+            panel: () =>
+                Color.lerp(theme.background, Tones.on(theme.background), .14),
+          )
+        : theme;
+  }
+  final cover = HSLColor.fromColor(Color(0xFF000000 | rgb));
+  final light = Tones.on(theme.background) == Tones._black;
+  final base = HSLColor.fromColor(theme.background).lightness;
+  Color tone(double most, double low, double high, [double? wanted]) => cover
+      .withSaturation(min(cover.saturation, most))
+      .withLightness((wanted ?? cover.lightness).clamp(low, high))
+      .toColor();
+  Color? or(Dye dye, Color? now, Color Function() fresh) =>
+      theme.dyed.contains(dye) ? fresh() : now;
+  // Lo que se pinta encima del fondo: que se vea de qué color es, y que destaque.
+  Color mark() => light ? tone(.8, .3, .42) : tone(.8, .7, .82);
+  Color block() => light ? tone(.8, .3, .6) : tone(.8, .4, .75);
+  return theme.copyWith(
+    name: theme.name,
+    background: or(
+      Dye.background,
+      theme.background,
+      () => light ? tone(.55, .84, .93, base) : tone(.55, .13, .3, base),
+    ),
+    second: () => or(
+      Dye.second,
+      theme.second,
+      () => light ? tone(.7, .74, .74) : tone(.7, .34, .34),
+    ),
+    ink: () => or(
+      Dye.ink,
+      theme.ink,
+      () => light ? tone(.6, .16, .16) : tone(.6, .88, .88),
+    ),
+    titles: () => or(Dye.titles, theme.titles, mark),
+    card: () => or(
+      Dye.card,
+      theme.card,
+      () => light ? tone(.55, .8, .8) : tone(.55, .22, .22),
+    ),
+    mini: () => or(Dye.mini, theme.mini, block),
+    panel: () => or(Dye.panel, theme.panel, block),
+    line: () => or(Dye.line, theme.line, mark),
+  );
+}
+
 /// Colores de la app, calculados a partir del tema para que siempre se lean.
 /// El acento solo marca lo que suena y cómo ponerlo.
 abstract final class Tones {
@@ -35,6 +90,9 @@ abstract final class Tones {
 
   /// Si el tema les da un color propio.
   static bool get titled => _now.titles != null;
+
+  /// El de los bordes. Son un adorno: el elegido se pone tal cual.
+  static Color get line => AppTheme.current.line ?? text;
 
   /// El otro extremo del degradado.
   static Color get second => _now.second;
@@ -330,7 +388,7 @@ double coverCorner(double radius, [double side = 2000]) =>
 /// El borde que el tema pone a las tarjetas y las carátulas.
 BorderSide get edgeLine => AppTheme.current.border == 0
     ? BorderSide.none
-    : BorderSide(color: Tones.text, width: AppTheme.current.border);
+    : BorderSide(color: Tones.line, width: AppTheme.current.border);
 
 /// La forma de las tarjetas, con su borde.
 OutlinedBorder cardShape(double radius) =>

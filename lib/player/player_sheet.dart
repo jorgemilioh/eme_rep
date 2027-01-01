@@ -271,7 +271,7 @@ class PlayerSheetState extends State<PlayerSheet>
               ),
               side: line == 0 || t == 1
                   ? BorderSide.none
-                  : BorderSide(color: Tones.text, width: line * (1 - t)),
+                  : BorderSide(color: Tones.line, width: line * (1 - t)),
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(

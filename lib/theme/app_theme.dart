@@ -115,6 +115,10 @@ enum Part {
   final String label;
 }
 
+/// Los colores que pueden salir de la carátula que suena. El acento no está: el suyo es el de cada
+/// carátula mientras no se elija otro.
+enum Dye { background, second, ink, titles, card, mini, panel, line }
+
 /// El aspecto de la app. Todo lo demás (textos, superficies, contraste) se calcula a partir de él.
 @immutable
 class AppTheme {
@@ -127,6 +131,8 @@ class AppTheme {
     this.titles,
     this.mini,
     this.panel,
+    this.line,
+    this.dyed = const {},
     this.tint = true,
     this.backdrop = 1,
     this.fill = Fill.plain,
@@ -183,6 +189,7 @@ class AppTheme {
       _ => '',
     };
     final hidden = data['ocultos'];
+    final dyed = data['deCaratula'];
     return AppTheme(
       name: name.length > nameLimit ? name.substring(0, nameLimit) : name,
       background: colorOf(data['fondo']) ?? night.background,
@@ -192,6 +199,10 @@ class AppTheme {
       titles: colorOf(data['titulos']),
       mini: colorOf(data['mini']),
       panel: colorOf(data['panel']),
+      line: colorOf(data['colorBorde']),
+      dyed: dyed is List
+          ? {...Dye.values.where((d) => dyed.contains(d.name))}
+          : night.dyed,
       tint: data['tinte'] != false,
       backdrop: number('caratulaDeFondo', night.backdrop, 0, 1),
       fill: any('relleno', Fill.values) ?? night.fill,
@@ -415,7 +426,7 @@ class AppTheme {
     ),
   ];
 
-  /// El que está puesto. Lo cambia solo `ThemeModel`.
+  /// El que está puesto, ya con los colores de la carátula. Lo cambia solo `ThemeModel`.
   static AppTheme current = night;
 
   /// Vacío mientras no se guarda.
@@ -433,6 +444,12 @@ class AppTheme {
 
   /// El de la tarjeta de los mandos en el reproductor; `null`, sin tarjeta.
   final Color? panel;
+
+  /// El de los bordes; `null`, el del texto.
+  final Color? line;
+
+  /// Los que salen de la carátula que suena. Mientras no suene nada, valen los de arriba.
+  final Set<Dye> dyed;
 
   /// Si las tarjetas toman el color de la carátula.
   final bool tint;
@@ -485,6 +502,8 @@ class AppTheme {
     Color? Function()? titles,
     Color? Function()? mini,
     Color? Function()? panel,
+    Color? Function()? line,
+    Set<Dye>? dyed,
     bool? tint,
     double? backdrop,
     Fill? fill,
@@ -519,6 +538,8 @@ class AppTheme {
       titles: or(titles, this.titles),
       mini: or(mini, this.mini),
       panel: or(panel, this.panel),
+      line: or(line, this.line),
+      dyed: dyed ?? this.dyed,
       tint: tint ?? this.tint,
       backdrop: backdrop ?? this.backdrop,
       fill: fill ?? this.fill,
@@ -559,6 +580,11 @@ class AppTheme {
     'titulos': _hexOr(titles),
     'mini': _hexOr(mini),
     'panel': _hexOr(panel),
+    'colorBorde': _hexOr(line),
+    'deCaratula': [
+      for (final d in Dye.values)
+        if (dyed.contains(d)) d.name,
+    ],
     'tinte': tint,
     'caratulaDeFondo': backdrop,
     'relleno': fill.name,

@@ -1,5 +1,7 @@
 // Reúne en un archivo las licencias de todo lo que lleva dentro un APK, para publicarlo a su lado:
 //   dart run tool/avisos.dart <archivo.apk> <salida.txt>
+// Sin archivos, pone al día las de Rust que enseña la app, en assets/licencias.txt. Hace falta al
+// cambiar rust/Cargo.lock o core/Cargo.toml.
 // ignore_for_file: implementation_imports
 import 'dart:convert';
 import 'dart:io';
@@ -8,6 +10,7 @@ import 'package:mpv_audio_kit/src/internals/libmpv_licenses.dart';
 import 'package:mpv_audio_kit/src/internals/libmpv_release.dart';
 
 void main(List<String> args) {
+  if (args.isEmpty) return _inApp();
   final out = StringBuffer('''
 Avisos de terceros de Eme Rep
 
@@ -26,7 +29,7 @@ Lo que sigue son las licencias de cada parte: 1) libmpv, 2) bibliotecas de Rust,
   for (final (names, text) in libmpvLicenses) {
     part('1. libmpv: ${names.join(', ')}', text);
   }
-  for (final (title, text) in _crates()) {
+  for (final (title, text) in _crates(['aarch64-linux-android'])) {
     part('2. Rust: $title', text);
   }
   part('3. Letras', File('assets/letras/OFL.txt').readAsStringSync());
@@ -34,7 +37,18 @@ Lo que sigue son las licencias de cada parte: 1) libmpv, 2) bibliotecas de Rust,
   File(args[1]).writeAsStringSync('$out');
 }
 
-Iterable<(String, String)> _crates() sync* {
+/// Como el NOTICES de Flutter: los nombres, una línea vacía y el texto. Muchas comparten el mismo.
+void _inApp() {
+  final byText = <String, List<String>>{};
+  for (final (title, text) in _crates(['aarch64-linux-android', 'x86_64-pc-windows-msvc'])) {
+    (byText[text] ??= []).add(title.split(' ').first);
+  }
+  File('assets/licencias.txt').writeAsStringSync([
+    for (final MapEntry(key: text, value: names) in byText.entries) '${names.join('\n')}\n\n$text',
+  ].join('\n${'-' * 80}\n'));
+}
+
+Iterable<(String, String)> _crates(List<String> targets) sync* {
   String cargo(List<String> args) {
     final run = Process.runSync('cargo', [...args, '--offline', '--manifest-path', 'rust/Cargo.toml'],
         stdoutEncoding: utf8, stderrEncoding: utf8);
@@ -44,9 +58,10 @@ Iterable<(String, String)> _crates() sync* {
 
   // Solo lo que acaba en el APK, sin lo que hace falta para compilar o probar.
   final used = {
-    for (final line in const LineSplitter().convert(cargo(
-        ['tree', '--target', 'aarch64-linux-android', '-e', 'normal', '--prefix', 'none', '-f', '{p}'])))
-      line.split(' ').take(2).join(' '),
+    for (final target in targets)
+      for (final line in const LineSplitter().convert(cargo(
+          ['tree', '--target', target, '-e', 'normal', '--prefix', 'none', '-f', '{p}'])))
+        line.split(' ').take(2).join(' '),
   };
   final all = (jsonDecode(cargo(['metadata', '--format-version', '1'])) as Map)['packages'] as List;
   final name = RegExp(r'^(licen[cs]e|copying|unlicense|notice)', caseSensitive: false);
@@ -57,7 +72,13 @@ Iterable<(String, String)> _crates() sync* {
       for (final file in File(crate['manifest_path'] as String).parent.listSync().whereType<File>())
         if (name.hasMatch(file.uri.pathSegments.last)) file.readAsStringSync().trim(),
     ];
-    yield (title, ['Licencia: ${crate['license']}', 'Código: ${crate['repository']}', ...texts].join('\n\n'));
+    final license = 'Licencia: ${crate['license']}';
+    yield (
+      title,
+      targets.length == 1 || texts.isEmpty
+          ? [license, 'Código: ${crate['repository']}', ...texts].join('\n\n')
+          : [license, ...texts].join('\n\n'),
+    );
   }
 }
 

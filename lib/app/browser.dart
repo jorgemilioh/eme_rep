@@ -5,7 +5,10 @@ import 'package:url_launcher/url_launcher.dart';
 enum Outside {
   /// Buscar unas palabras.
   search('duckduckgo.com', '/'),
-  acoustIdKey('acoustid.org', '/api-key');
+  acoustIdKey('acoustid.org', '/api-key'),
+
+  /// El código de la app, y dónde escribir a su autor.
+  home('github.com', '/jorgemilioh/eme_rep');
 
   const Outside(this._host, this._path);
 

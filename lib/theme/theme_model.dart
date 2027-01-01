@@ -20,7 +20,7 @@ class ThemeModel extends ChangeNotifier {
     _kept = auto
         ? slot(dark: _dark)
         : AppTheme.parse(_settings[_key] ?? '') ?? AppTheme.night;
-    AppTheme.current = _kept;
+    _put(_kept);
     lastName = _kept.name;
     try {
       for (final data in jsonDecode(_settings[_ownKey] ?? '[]') as List) {
@@ -57,7 +57,27 @@ class ThemeModel extends ChangeNotifier {
   /// Si la última vez se pudo usar la carpeta.
   bool folderWorks = true;
 
-  AppTheme get theme => AppTheme.current;
+  /// El que se ha elegido. Puesto, lleva además los colores de la carátula.
+  AppTheme get theme => _theme;
+  late AppTheme _theme;
+
+  /// El color de la carátula que suena.
+  int? _cover;
+
+  void _put(AppTheme theme) {
+    _theme = theme;
+    AppTheme.current = dressed(theme, _cover);
+  }
+
+  /// Suena otra canción. Solo repinta si el tema toma algún color de ella.
+  void wear(int? cover) {
+    if (cover == _cover) return;
+    _cover = cover;
+    if (_theme.dyed.isEmpty) return;
+    _put(_theme);
+    notifyListeners();
+  }
+
   bool get canUndo => _before.isNotEmpty;
   bool get saved => AppTheme.included.contains(theme) || own.contains(theme);
 
@@ -72,8 +92,8 @@ class ThemeModel extends ChangeNotifier {
   /// Lo enseña sin guardarlo todavía.
   void show(AppTheme theme) {
     theme = _named(theme);
-    if (theme == AppTheme.current) return;
-    AppTheme.current = theme;
+    if (theme == _theme) return;
+    _put(theme);
     notifyListeners();
   }
 
@@ -93,7 +113,7 @@ class ThemeModel extends ChangeNotifier {
   Future<void> _keep(AppTheme theme) async {
     _kept = theme;
     if (theme.name.isNotEmpty) lastName = theme.name;
-    AppTheme.current = theme;
+    _put(theme);
     notifyListeners();
     if (auto) await _settings.set(_slotKey(_dark), jsonEncode(theme));
     await _settings.set(_key, jsonEncode(theme));

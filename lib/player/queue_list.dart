@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app/crisp_scroll.dart';
 import '../app/scope.dart';
 import '../app/words.dart';
 import '../library/track_list.dart';
@@ -128,7 +129,7 @@ class _QueueListState extends State<QueueList> {
         return Scrollbar(
           controller: _scroll,
           interactive: true,
-          child: CustomScrollView(
+          child: CrispScrollView(
             controller: _scroll,
             slivers: [
               SliverPadding(

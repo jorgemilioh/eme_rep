@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/crisp_scroll.dart';
 import '../app/scope.dart';
 import '../app/settings_page.dart';
 import '../app/words.dart';
@@ -134,7 +135,7 @@ class _ChoosePageState extends State<ChoosePage> {
                     const OverBar('Elegir qué buscar'),
                     // Con letra muy grande y pantalla pequeña, los mandos también se desplazan.
                     Expanded(
-                      child: CustomScrollView(
+                      child: CrispScrollView(
                         slivers: [
                           SliverToBoxAdapter(child: _controls(every)),
                           if (_ready && _seen.isEmpty)
@@ -188,24 +189,7 @@ class _ChoosePageState extends State<ChoosePage> {
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-        child: TextField(
-          controller: _filter,
-          style: Texts.row,
-          textInputAction: TextInputAction.search,
-          onChanged: (_) => setState(_sift),
-          decoration: InputDecoration(
-            hintText: 'Filtrar',
-            hintStyle: Texts.row.copyWith(color: Tones.muted),
-            prefixIcon: const Icon(Icons.search_rounded),
-            filled: true,
-            fillColor: Tones.surface,
-            contentPadding: const EdgeInsets.all(16),
-            border: OutlineInputBorder(
-              borderRadius: round(20),
-              borderSide: BorderSide.none,
-            ),
-          ),
-        ),
+        child: FilterField(_filter, () => setState(_sift)),
       ),
       SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -245,43 +229,97 @@ class _ChoosePageState extends State<ChoosePage> {
 
   Widget _tile(_Row r) {
     final on = _on(r);
-    void toggle() => _toggle([r], on: on != true);
-    return InkWell(
-      onTap: toggle,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 6, 12, 6),
-        child: Row(
-          children: [
-            Cover(r.cover, size: 52, radius: coverCorner(16, 52)),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    r.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Texts.row,
-                  ),
-                  Text(
-                    r.detail,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Texts.detail,
-                  ),
-                ],
-              ),
-            ),
-            Checkbox(
-              value: on,
-              tristate: true,
-              onChanged: (_) => toggle(),
-              semanticLabel: r.title,
-            ),
-          ],
-        ),
-      ),
+    return PickRow(
+      title: r.title,
+      detail: r.detail,
+      cover: r.cover,
+      on: on,
+      onTap: () => _toggle([r], on: on != true),
     );
   }
+}
+
+/// Lo que se escribe para ver menos filas.
+class FilterField extends StatelessWidget {
+  const FilterField(this.text, this.onChanged, {super.key});
+
+  final TextEditingController text;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: text,
+    style: Texts.row,
+    textInputAction: TextInputAction.search,
+    onChanged: (_) => onChanged(),
+    decoration: InputDecoration(
+      hintText: 'Filtrar',
+      hintStyle: Texts.row.copyWith(color: Tones.muted),
+      prefixIcon: const Icon(Icons.search_rounded),
+      filled: true,
+      fillColor: Tones.surface,
+      contentPadding: const EdgeInsets.all(16),
+      border: OutlineInputBorder(
+        borderRadius: round(20),
+        borderSide: BorderSide.none,
+      ),
+    ),
+  );
+}
+
+/// Una fila que se marca. [on] es `null` si solo lo está en parte.
+class PickRow extends StatelessWidget {
+  const PickRow({
+    super.key,
+    required this.title,
+    required this.detail,
+    required this.cover,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String title;
+  final String detail;
+  final String? cover;
+  final bool? on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(24, 6, 12, 6),
+      child: Row(
+        children: [
+          Cover(cover, size: 52, radius: coverCorner(16, 52)),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Texts.row,
+                ),
+                Text(
+                  detail,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Texts.detail,
+                ),
+              ],
+            ),
+          ),
+          Checkbox(
+            value: on,
+            tristate: true,
+            onChanged: (_) => onTap(),
+            semanticLabel: title,
+          ),
+        ],
+      ),
+    ),
+  );
 }

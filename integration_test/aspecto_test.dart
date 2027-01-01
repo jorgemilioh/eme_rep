@@ -8,7 +8,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show Int64List;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reproductor/app/crisp_scroll.dart';
 import 'package:reproductor/app/shell.dart';
+import 'package:reproductor/library/cover.dart';
 import 'package:reproductor/library/track_list.dart';
 import 'package:reproductor/player/mini_player.dart';
 import 'package:reproductor/player/now_playing.dart';
@@ -142,7 +144,7 @@ void main() {
       await w.themes.use(theme);
       await w.go(Section.songs);
       await rest();
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -200));
+      await tester.drag(find.byType(CrispScrollView), const Offset(0, -200));
       await rest();
       await w.shot('a-3-$name');
       await w.go(Section.albums);
@@ -287,7 +289,50 @@ void main() {
     await tester.binding.handlePopRoute();
     await rest();
 
-    await w.themes.use(AppTheme.night);
+    // ── Los bordes caen en píxeles enteros, también a medio deslizar ──
+    sheet.close();
+    await rest();
+    expect(sheet.covering, isFalse);
+    await w.themes.use(AppTheme.night.copyWith(border: 2));
+    for (final ratio in [2.0, 2.75, 3.0]) {
+      tester.view.devicePixelRatio = ratio;
+      tester.view.physicalSize = const Size(360, 800) * ratio;
+      for (final columns in [0, 2, 3, 5]) {
+        await w.themes.use(
+          AppTheme.night.copyWith(border: 2, columns: columns),
+        );
+        for (final section in [Section.songs, Section.albums, Section.lists]) {
+          if (columns > 0 && section != Section.albums) continue;
+          await w.go(section);
+          await rest();
+          final list = find.byType(CrispScrollView).hitTestable();
+          final g = await tester.startGesture(tester.getCenter(list));
+          for (final by in [0.0, -30.3, -41.7, -7.9]) {
+            await g.moveBy(Offset(0, by));
+            await tester.pump();
+            final covers = find
+                .descendant(of: list, matching: find.byType(Cover))
+                .evaluate()
+                .toList();
+            expect(covers, isNotEmpty);
+            for (final e in covers) {
+              final box = e.renderObject! as RenderBox;
+              final at = (box.localToGlobal(Offset.zero) & box.size);
+              for (final edge in [at.left, at.top, at.right, at.bottom]) {
+                expect(
+                  (edge * ratio - (edge * ratio).round()).abs(),
+                  lessThan(.02),
+                  reason: '${section.name}, $columns columnas, a $ratio: $at',
+                );
+              }
+            }
+          }
+          await g.up();
+          await rest();
+        }
+      }
+    }
+    await w.size(390, 844);
     await w.end();
-  }, timeout: const Timeout(Duration(seconds: 240)));
+  }, timeout: const Timeout(Duration(seconds: 300)));
 }

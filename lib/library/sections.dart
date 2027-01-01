@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:file_selector_windows/file_selector_windows.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/crisp_scroll.dart';
 import '../app/scope.dart';
 import '../app/settings_page.dart';
 import '../app/words.dart';
@@ -42,7 +43,7 @@ class LibraryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scrollbar(
     interactive: true,
-    child: CustomScrollView(
+    child: CrispScrollView(
       key: PageStorageKey(id),
       primary: true,
       slivers: [
@@ -347,18 +348,30 @@ class AlbumsSection extends StatelessWidget {
               final columns = asked == 0
                   ? (box.crossAxisExtent / density.album).ceil().clamp(2, 12)
                   : max(asked, (asked * box.crossAxisExtent / 520).round());
-              final side = (box.crossAxisExtent - 16 * (columns - 1)) / columns;
+              final gaps = 16.0 * (columns - 1);
+              // Con medio píxel de más, el borde de cada carátula se vería borroso. Lo que
+              // sobra, menos de un píxel por álbum, se queda a la derecha.
+              final ratio = MediaQuery.devicePixelRatioOf(context);
+              final side =
+                  ((box.crossAxisExtent - gaps) / columns * ratio + .001)
+                      .floorToDouble() /
+                  ratio;
               // Alto del texto con la letra que tenga puesta el usuario.
               final text = MediaQuery.textScalerOf(context).scale(1) * 40 + 12;
-              return SliverGrid.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  mainAxisExtent: side + text,
+              return SliverPadding(
+                padding: EdgeInsets.only(
+                  right: max(0, box.crossAxisExtent - gaps - side * columns),
                 ),
-                itemCount: albums.length,
-                itemBuilder: (context, i) => _AlbumTile(albums[i]),
+                sliver: SliverGrid.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    mainAxisExtent: whole(context, side + text),
+                  ),
+                  itemCount: albums.length,
+                  itemBuilder: (context, i) => _AlbumTile(albums[i]),
+                ),
               );
             },
           ),
@@ -655,10 +668,7 @@ class GroupSliver extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: edge),
     sliver: SliverFixedExtentList.builder(
       // Con letra muy grande crece, en lugar de cortar el texto.
-      itemExtent: max(
-        AppTheme.current.density.group,
-        MediaQuery.textScalerOf(context).scale(1) * 39 + 4,
-      ),
+      itemExtent: TrackSliver.grown(context, AppTheme.current.density.group),
       itemCount: count,
       itemBuilder: builder,
     ),

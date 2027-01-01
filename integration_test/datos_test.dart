@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reproductor/data/choose_page.dart';
 import 'package:reproductor/data/library_data_page.dart';
 import 'package:reproductor/data/edition.dart';
 import 'package:reproductor/data/review_page.dart';
@@ -219,9 +220,52 @@ void main() {
     await w.shot('d-7-aplicado');
 
     // Lo completado sigue tras volver a escanear.
-    final done = w.data.fixed.first;
+    final done = w.data.fixed.last;
     await w.model.rescan();
     expect((await now(done)).genre, 'Dream pop');
+
+    // Volver a los datos de antes solo en las que se elijan.
+    final sheet = find
+        .descendant(
+          of: find.byType(LibraryDataPage),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Ver canciones'),
+      300,
+      scrollable: sheet,
+    );
+    final fixed = {...w.data.fixed};
+    await w.tapText('Ver canciones');
+    await w.until(
+      () => find.byType(PickRow).evaluate().isNotEmpty,
+      'las corregidas',
+    );
+    await rest();
+    await w.shot('d-13-corregidas');
+    final back = tester.widget<PickRow>(find.byType(PickRow).at(1)).title;
+    await w.tap(find.byType(PickRow).at(1));
+    await w.write(find.byType(TextField).hitTestable(), 'zzz');
+    await rest();
+    expect(find.byType(PickRow), findsNothing);
+    await w.write(find.byType(TextField).hitTestable(), '');
+    await rest();
+    await w.shot('d-13-una');
+    await w.tapText('Datos de antes en 1 canción');
+    await rest();
+    await w.shot('d-13-confirmar');
+    await w.tapText('Volver');
+    await w.until(
+      () => w.data.working == null && w.data.fixed.length < fixed.length,
+      'volver atrás en una',
+    );
+    final gone = fixed.difference(w.data.fixed);
+    expect(gone, hasLength(1));
+    expect((await now(gone.single)).title, back);
+    expect((await now(gone.single)).genre, isEmpty);
+    expect((await now(w.data.fixed.first)).genre, 'Dream pop');
+    await rest();
 
     // Con la clave puesta, una canción se reconoce por cómo suena.
     await tester.scrollUntilVisible(

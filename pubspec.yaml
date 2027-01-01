@@ -1,7 +1,7 @@
 name: reproductor
 description: "Reproductor de música local, rápido y personalizable."
 publish_to: 'none'
-version: 0.15.0+20
+version: 0.16.0+21
 
 environment:
   sdk: ^3.14.4
@@ -31,6 +31,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/letras/OFL.txt
+    # Las de las bibliotecas de Rust. La rehace tool/avisos.dart.
+    - assets/licencias.txt
   # De Google Fonts, sin modificar. Solo se lee la del tema puesto.
   fonts:
     - family: Archivo

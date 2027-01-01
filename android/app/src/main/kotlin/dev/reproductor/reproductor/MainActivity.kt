@@ -31,8 +31,23 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        askSmoothest()
         // Al recrearse, el que la abrió ya se atendió.
         if (savedInstanceState == null) themes.onIntent(intent)
+    }
+
+    /**
+     * Flutter no dice a cuántas imágenes por segundo dibuja, y en algunos móviles la app se queda a
+     * 60 aunque la pantalla dé más: al deslizar, todo se ve más borroso que en las demás. Si el
+     * usuario ha limitado la pantalla en los ajustes del móvil, manda eso.
+     */
+    private fun askSmoothest() {
+        val screen = display ?: return
+        val now = screen.mode
+        val best = screen.supportedModes
+            .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
     }
 
     override fun onNewIntent(intent: Intent) {

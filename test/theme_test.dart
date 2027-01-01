@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/painting.dart' show HSLColor;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reproductor/app/settings.dart';
 import 'package:reproductor/app/shell.dart';
@@ -36,6 +37,8 @@ void main() {
     final own = AppTheme.night.copyWith(
       name: 'Ñandú «1»',
       accent: () => const Color(0xFF123456),
+      line: () => const Color(0xFF654321),
+      dyed: const {Dye.card, Dye.line},
       speed: 1.35,
       bounce: .25,
     );
@@ -150,6 +153,19 @@ void main() {
       check('título en grande', Tones.titlesOn(panel.ground), panel.ground, 3);
     }
 
+    // Con cada parte sacada de la carátula, y con todas.
+    for (final theme in AppTheme.included) {
+      for (final cover in [...picks, 0x804020, 0x0A0A0A, 0xF4F4F4]) {
+        for (final dyed in [
+          for (final d in Dye.values) {d},
+          {...Dye.values},
+        ]) {
+          for (final fill in [Fill.plain, Fill.gradient]) {
+            all(dressed(theme.copyWith(dyed: dyed, fill: fill), cover));
+          }
+        }
+      }
+    }
     for (final theme in AppTheme.included) {
       all(theme);
       all(theme.copyWith(fill: Fill.gradient));
@@ -182,6 +198,50 @@ void main() {
     expect(bad.length, 0, reason: '${bad.length}: ${bad.take(12).join('\n')}');
   });
 
+  test('los colores de la carátula no cambian el tema guardado', () async {
+    final settings = Settings(FakeLibrary(), {});
+    final themes = ThemeModel(settings, files);
+    var painted = 0;
+    themes.addListener(() => painted++);
+    // Sin colores de la carátula, cambiar de canción no repinta la app.
+    themes.wear(0xC0392B);
+    expect(painted, 0);
+
+    final mine = AppTheme.night.copyWith(
+      name: 'Mío',
+      border: 2,
+      dyed: {Dye.background, Dye.line},
+    );
+    await themes.use(mine);
+    final red = AppTheme.current;
+    expect(themes.theme, mine);
+    expect(red.background, isNot(mine.background));
+    expect(Tones.line, red.line);
+    expect(HSLColor.fromColor(red.background).lightness, lessThan(.31));
+    painted = 0;
+    themes.wear(0x1F1FD6);
+    expect(painted, 1);
+    expect(AppTheme.current.background, isNot(red.background));
+    // La misma carátula otra vez, tampoco.
+    themes.wear(0x1F1FD6);
+    expect(painted, 1);
+    // Sin carátula, los del tema.
+    themes.wear(null);
+    expect(Tones.background, mine.background);
+    expect(Tones.line, Tones.text);
+    // La tarjeta de los mandos no aparece y desaparece.
+    final panel = mine.copyWith(dyed: {Dye.panel});
+    expect(dressed(panel, null).panel, isNotNull);
+    expect(dressed(panel, 0x1F1FD6).panel, isNotNull);
+    // De día sigue siendo claro.
+    final day = AppTheme.night.copyWith(
+      background: const Color(0xFFFFFFFF),
+      dyed: {Dye.background},
+    );
+    final light = dressed(day, 0x0A0A3A).background;
+    expect(HSLColor.fromColor(light).lightness, greaterThan(.83));
+  });
+
   test('los archivos de antes siguen valiendo', () {
     final old = AppTheme.parse(
       '{"formato":"reproductor-tema","nombre":"Viejo","fondo":"#101840",'
@@ -205,10 +265,13 @@ void main() {
     // Una ruta donde va el nombre de una imagen no se admite.
     final odd = AppTheme.parse(
       '{"formato":"reproductor-tema","imagen":"../../otra","reproductor":3,'
-      '"ocultos":["times","nada"],"borde":-1}',
+      '"ocultos":["times","nada"],"borde":-1,"colorBorde":"azul",'
+      '"deCaratula":["card",7,"nada"]}',
     )!;
     expect((odd.image, odd.player, odd.border), (null, null, 0));
     expect(odd.hidden, {Part.times});
+    expect((odd.line, odd.dyed.single), (null, Dye.card));
+    expect(old.dyed, isEmpty);
   });
 
   test('la imagen de fondo se queda en el dispositivo', () async {

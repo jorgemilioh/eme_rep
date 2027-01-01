@@ -41,6 +41,7 @@ class Web {
     this.rest = const Duration(seconds: 2),
     this.refusals = const {429, 503},
     this.patience = const Duration(seconds: 6),
+    this._contact,
     int burst = 1,
     int lanes = 1,
   }) : _free = lanes,
@@ -48,6 +49,9 @@ class Web {
 
   /// Cómo se llama, para los avisos.
   final String service;
+
+  /// Dónde escribir al autor de la app, para los que lo piden.
+  final Uri? _contact;
 
   /// Descanso entre el comienzo de dos consultas, de media: tras un rato sin usarlo se pueden
   /// hacer varias seguidas.
@@ -73,7 +77,10 @@ class Web {
   late final HttpClient _client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 10)
     // La identificación que piden estos servicios. Nada del usuario.
-    ..userAgent = 'Reproductor/$appVersion';
+    ..userAgent = [
+      'Reproductor/$appVersion',
+      if (_contact case final c?) '( $c )',
+    ].join(' ');
 
   /// Las que aún pueden empezar sin esperar a que acabe otra.
   int _free;

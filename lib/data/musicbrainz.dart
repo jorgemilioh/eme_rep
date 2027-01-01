@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 
+import '../app/browser.dart';
 import '../app/song_names.dart';
 import '../app/web.dart';
 import '../src/rust/api/library.dart';
@@ -52,6 +53,8 @@ class MusicBrainz implements DataSource {
         gap: const Duration(milliseconds: 1100),
         tries: 12,
         lanes: 3,
+        // Lo pide a las apps públicas.
+        contact: Outside.home.uri(),
       ),
       // Sin límite, pero cada una tarda entre 5 y 20 segundos.
       _covers = Web(

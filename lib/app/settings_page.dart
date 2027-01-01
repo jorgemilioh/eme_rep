@@ -7,6 +7,7 @@ import '../lyrics/lyrics_folder.dart';
 import '../theme/motion.dart';
 import '../theme/theme_editor.dart';
 import '../theme/tones.dart';
+import 'about_page.dart';
 import 'notice.dart';
 import 'scope.dart';
 import 'sections_order.dart';
@@ -341,6 +342,13 @@ class _SettingsPageState extends State<SettingsPage> {
           ],
           const GroupTitle('Secciones de la biblioteca'),
           const SectionsOrder(),
+          const SizedBox(height: 24),
+          _Row(
+            icon: Icons.info_outline_rounded,
+            title: 'Acerca de y licencias',
+            detail: 'Código abierto y contacto',
+            onTap: () => showAbout(context),
+          ),
           if (trial) ...[
             const GroupTitle('Medidas de esta prueba'),
             _Text(Measures.now.text),

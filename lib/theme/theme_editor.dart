@@ -419,21 +419,53 @@ class _ControlsState extends State<_Controls> {
         onChanged: onChanged,
       );
 
+  /// [theme] con [dye] de la carátula, o con el suyo.
+  static AppTheme _dyed(AppTheme theme, Dye dye, {required bool on}) =>
+      theme.copyWith(
+        dyed: on ? {...theme.dyed, dye} : theme.dyed.difference({dye}),
+        border: on && dye == Dye.line ? _seen(theme) : theme.border,
+      );
+
+  /// Elegir el color de los bordes cuando no hay los pone: si no, parecería que no hace nada.
+  static double _seen(AppTheme theme) => theme.border == 0 ? 2 : theme.border;
+
   /// Un color que, sin elegirlo, calcula la app.
   Widget _tone(
     String label,
+    Dye dye,
     Color? value,
     Color shown,
     AppTheme Function(Color?) apply, {
     String none = 'Automático',
-  }) => _ToneRow(
-    label: label,
-    value: value,
-    shown: shown,
-    none: none,
-    onTap: () => _custom(label, value ?? shown, apply),
-    onClear: () => _use(apply(null)),
-  );
+  }) {
+    AppTheme own(Color? c) => _dyed(apply(c), dye, on: false);
+    final dyed = _theme.dyed.contains(dye);
+    return _ToneRow(
+      label: label,
+      value: value,
+      shown: shown,
+      none: none,
+      dyed: dyed,
+      onTap: () => _custom(label, dyed ? shown : value ?? shown, own),
+      onClear: () => _use(own(null)),
+      onDye: () => _use(_dyed(_theme, dye, on: !dyed)),
+    );
+  }
+
+  Widget _lineTone() {
+    final theme = _theme;
+    return _tone(
+      'Color de los bordes',
+      Dye.line,
+      theme.line,
+      Tones.line,
+      (c) => theme.copyWith(
+        line: () => c,
+        border: c == null ? theme.border : _seen(theme),
+      ),
+      none: 'El del texto',
+    );
+  }
 
   List<Widget> get _themesTab {
     final themes = _themes;
@@ -482,17 +514,17 @@ class _ControlsState extends State<_Controls> {
 
   List<Widget> get _colorTab {
     final theme = _theme;
+    AppTheme ground(Color c) =>
+        _dyed(theme.copyWith(background: c), Dye.background, on: false);
     return [
       const GroupTitle('Color de fondo'),
       _Swatches(
         colors: _backgrounds,
-        chosen: theme.background,
-        onChosen: (c) => _use(theme.copyWith(background: c)),
-        onCustom: () => _custom(
-          'Color de fondo',
-          theme.background,
-          (c) => theme.copyWith(background: c),
-        ),
+        chosen: theme.dyed.contains(Dye.background) ? null : theme.background,
+        // Claro u oscuro, como el que había.
+        cover: () => _use(_dyed(theme, Dye.background, on: true)),
+        onChosen: (c) => _use(ground(c)),
+        onCustom: () => _custom('Color de fondo', theme.background, ground),
       ),
       const GroupTitle('Color de acento'),
       _Swatches(
@@ -509,35 +541,41 @@ class _ControlsState extends State<_Controls> {
       const GroupTitle('Lo demás'),
       _tone(
         'Texto',
+        Dye.ink,
         theme.ink,
         Tones.text,
         (c) => theme.copyWith(ink: () => c),
       ),
       _tone(
         'Títulos y símbolos',
+        Dye.titles,
         theme.titles,
         Tones.titles,
         (c) => theme.copyWith(titles: () => c),
       ),
       _tone(
         'Tarjetas',
+        Dye.card,
         theme.card,
         Tones.surface,
         (c) => theme.copyWith(card: () => c),
       ),
       _tone(
         'Mini reproductor',
+        Dye.mini,
         theme.mini,
-        Tones.surface,
+        AppTheme.current.mini ?? Tones.surface,
         (c) => theme.copyWith(mini: () => c),
       ),
       _tone(
         'Mandos del reproductor',
+        Dye.panel,
         theme.panel,
-        Tones.surface,
+        AppTheme.current.panel ?? Tones.surface,
         (c) => theme.copyWith(panel: () => c),
         none: 'Sin tarjeta',
       ),
+      _lineTone(),
       _switch(
         'Teñir las tarjetas con la carátula',
         theme.tint,
@@ -561,6 +599,7 @@ class _ControlsState extends State<_Controls> {
       if (theme.fill == Fill.gradient)
         _tone(
           'Color de abajo',
+          Dye.second,
           theme.second,
           Tones.second,
           (c) => theme.copyWith(second: () => c),
@@ -636,6 +675,7 @@ class _ControlsState extends State<_Controls> {
         step: .5,
         says: (v) => v == 0 ? 'Sin bordes' : '${_short(v)} px',
       ),
+      _lineTone(),
       const GroupTitle('Carátulas'),
       Choices(
         values: CoverShape.values,
@@ -863,15 +903,18 @@ class _TabButton extends StatelessWidget {
   );
 }
 
-/// El color de una parte: tocar lo cambia; la cruz lo devuelve a la app.
+/// El color de una parte: tocar lo cambia, el disco lo saca de la carátula y la cruz lo devuelve
+/// a la app.
 class _ToneRow extends StatelessWidget {
   const _ToneRow({
     required this.label,
     required this.value,
     required this.shown,
     required this.none,
+    required this.dyed,
     required this.onTap,
     required this.onClear,
+    required this.onDye,
   });
 
   final String label;
@@ -880,22 +923,42 @@ class _ToneRow extends StatelessWidget {
   /// El que se ve ahora, sea elegido o calculado.
   final Color shown;
   final String none;
+
+  /// Si sale de la carátula.
+  final bool dyed;
   final VoidCallback onTap;
   final VoidCallback onClear;
+  final VoidCallback onDye;
 
   @override
   Widget build(BuildContext context) => ListTile(
     contentPadding: const EdgeInsets.only(left: 24, right: 16),
     title: Text(label, style: Texts.row),
     subtitle: Text(
-      value == null ? none : AppTheme.hex(value!),
+      dyed
+          ? 'De la carátula'
+          : value == null
+          ? none
+          : AppTheme.hex(value!),
       style: Texts.detail,
     ),
     onTap: onTap,
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (value != null)
+        IconButton(
+          tooltip: '$label: de la carátula',
+          onPressed: onDye,
+          isSelected: dyed,
+          style: dyed
+              ? IconButton.styleFrom(
+                  backgroundColor: Tones.text,
+                  foregroundColor: Tones.background,
+                )
+              : null,
+          icon: const Icon(Icons.album_rounded),
+        ),
+        if (value != null && !dyed)
           IconButton(
             tooltip: '$label: $none',
             onPressed: onClear,
@@ -907,7 +970,7 @@ class _ToneRow extends StatelessWidget {
           margin: const EdgeInsets.only(left: 4, right: 8),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: value ?? shown,
+            color: dyed ? shown : value ?? shown,
             border: Border.all(color: Tones.muted.withValues(alpha: .6)),
           ),
         ),
@@ -1037,7 +1100,7 @@ class _ThemeTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      theme.accent == null
+                      theme.accent == null || theme.dyed.isNotEmpty
                           ? Icon(Icons.album_rounded, size: 18, color: text)
                           : Icon(Icons.circle, size: 18, color: theme.accent),
                     ],

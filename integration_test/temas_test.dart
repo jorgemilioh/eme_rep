@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reproductor/app/about_page.dart';
 import 'package:reproductor/app/shell.dart';
 import 'package:reproductor/app/settings_page.dart';
 import 'package:reproductor/library/track_list.dart';
@@ -65,6 +66,47 @@ void main() {
     await rest();
     expect(w.shows(w.files.folder), isTrue);
     await w.shot('t-0-ajustes');
+
+    // Al final, qué es la app y de quién es cada parte.
+    Finder within(Type page) => find
+        .descendant(of: find.byType(page), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Acerca de y licencias'),
+      300,
+      scrollable: within(SettingsPage),
+    );
+    await rest();
+    await w.shot('t-0-ajustes-final');
+    await w.tapText('Acerca de y licencias');
+    await rest();
+    expect(w.shows('Es un programa de código abierto'), isTrue);
+    await w.shot('t-0-acerca');
+    await w.tapText('Ver las licencias');
+    await w.until(() => w.shows('addr2line') || w.shows('ahash'), 'la lista');
+    await rest();
+    await w.shot('t-0-licencias');
+    // Las de Flutter no se cargan en las pruebas.
+    for (final name in ['rusqlite', 'Letras de los temas']) {
+      await tester.scrollUntilVisible(
+        find.text(name),
+        name == 'rusqlite' ? 600 : -600,
+        scrollable: within(LicensesPage),
+        maxScrolls: 200,
+      );
+      await w.tapText(name);
+      await rest();
+      expect(find.textContaining('Copyright'), findsWidgets);
+      await w.shot('t-0-licencia-$name');
+      await tester.binding.handlePopRoute();
+      await rest();
+    }
+    for (var i = 0; i < 2; i++) {
+      await tester.binding.handlePopRoute();
+      await rest();
+    }
+    await tester.drag(within(SettingsPage), const Offset(0, 4000));
+    await rest();
     await w.tapText('Tema');
     await rest();
     await w.shot('t-0-editor');
@@ -94,6 +136,52 @@ void main() {
     await w.tap(find.byTooltip('Títulos y símbolos: Automático'));
     await rest();
     expect(w.themes.theme.titles, isNull);
+
+    // El de los bordes los pone si no había, y todo puede salir de la carátula.
+    await reach(find.text('Color de los bordes'));
+    expect(w.themes.theme.border, 0);
+    await w.tapText('Color de los bordes');
+    await rest();
+    await tester.enterText(find.byType(TextField), '#4CC9F0');
+    await w.tapText('Usar color');
+    await rest();
+    expect(w.themes.theme.border, 2);
+    expect(w.themes.theme.line, const Color(0xFF4CC9F0));
+    await w.shot('t-2-bordes');
+    final before = w.themes.theme;
+    for (final part in [
+      'Texto',
+      'Títulos y símbolos',
+      'Tarjetas',
+      'Mini reproductor',
+      'Mandos del reproductor',
+      'Color de los bordes',
+    ]) {
+      await top();
+      await reach(find.byTooltip('$part: de la carátula'));
+      await w.tap(find.byTooltip('$part: de la carátula'));
+      await rest();
+    }
+    expect(
+      w.themes.theme.dyed,
+      {...Dye.values}..removeAll({Dye.background, Dye.second}),
+    );
+    await w.shot('t-2-caratula');
+    await top();
+    await w.tap(find.text('De la carátula').first);
+    await rest();
+    expect(w.themes.theme.dyed, contains(Dye.background));
+    expect(page(), isNot(before.background));
+    await w.shot('t-2-caratula-fondo');
+    final worn = page();
+    final last = w.player.current!.color;
+    for (var i = 0; i < 6 && w.player.current!.color == last; i++) {
+      await w.player.next();
+      await rest();
+    }
+    expect(page(), isNot(worn));
+    await w.themes.use(before.copyWith(line: () => null, border: 0));
+    await rest();
 
     await tab('Fondo');
     await w.tapText('Degradado');

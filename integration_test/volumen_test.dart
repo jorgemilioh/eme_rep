@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:reproductor/app/crisp_scroll.dart';
 import 'package:reproductor/library/track_list.dart';
 import 'package:reproductor/player/mini_player.dart';
 import 'package:reproductor/player/player_sheet.dart';
@@ -31,7 +32,7 @@ void main() {
     }
 
     // La lupa sigue ahí al bajar por la lista, y funciona.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.drag(find.byType(CrispScrollView), const Offset(0, -900));
     await rest();
     expect(tester.getTopLeft(find.byTooltip('Buscar')).dy, lessThan(30));
     await w.shot('v-0-cabecera');

@@ -144,5 +144,9 @@ void main() {
     for (final o in Outside.values) {
       expect(o.uri('x').scheme, 'https');
     }
+    expect(
+      Outside.home.uri().toString(),
+      'https://github.com/jorgemilioh/eme_rep',
+    );
   });
 }

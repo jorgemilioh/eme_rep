@@ -1,6 +1,6 @@
 ﻿; Instalador de Windows, solo para el usuario actual: no pide permisos de administrador.
 ; Antes hay que compilar la app: flutter build windows --release --split-debug-info=build/simbolos
-;   ISCC.exe /DVersion=0.15.0 "/DRuntime=<carpeta Microsoft.VC145.CRT>" windows\instalador.iss
+;   ISCC.exe /DVersion=0.16.0 "/DRuntime=<carpeta Microsoft.VC145.CRT>" windows\instalador.iss
 #define App "Eme Rep"
 #define Exe "EmeRep.exe"
 

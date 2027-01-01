@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reproductor/app/version.dart';
 import 'package:reproductor/app/song_names.dart';
 import 'package:reproductor/app/web.dart';
 import 'package:reproductor/data/apple.dart';
@@ -41,6 +42,9 @@ void main() {
   late Sources sources;
   final asked = <Uri>[];
 
+  /// Cómo se presenta la app en cada ruta.
+  final agents = <String, String?>{};
+
   /// Por servicio: cada uno tiene su ruta. Un número es un error, y `null`, que no existe.
   late Object? Function(Uri) apple;
   late Object? Function(Uri) audioDb;
@@ -56,6 +60,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((r) {
       asked.add(r.uri);
+      agents[r.uri.path] = r.headers.value('user-agent');
       final path = r.uri.path;
       final data = switch (path) {
         '/search' || '/lookup' => apple(r.uri),
@@ -218,6 +223,25 @@ void main() {
       sources.forSong(song(1, 'Mareas')),
       throwsA(isA<WebException>()),
     );
+  });
+
+  test('solo MusicBrainz recibe dónde escribir al autor', () async {
+    brainz = inBrainz;
+    apple = (_) => 403;
+    final found = await sources.forSong(song(1, 'Mareas'));
+    await sources.cover(found.first.group);
+    const plain = 'Reproductor/$appVersion';
+    for (final MapEntry(key: path, value: said) in agents.entries) {
+      expect(
+        said,
+        path.startsWith('/ws/')
+            ? '$plain ( https://github.com/jorgemilioh/eme_rep )'
+            : plain,
+        reason: path,
+      );
+    }
+    expect(agents.keys.any((p) => p.startsWith('/ws/')), isTrue);
+    expect(agents.keys.any((p) => !p.startsWith('/ws/')), isTrue);
   });
 
   test('si Apple solo tiene otra versión, mejor la de MusicBrainz', () async {

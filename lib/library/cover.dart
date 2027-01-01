@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../app/crisp_scroll.dart';
 import '../app/scope.dart';
 import '../theme/app_theme.dart';
 import '../theme/tones.dart';
@@ -47,8 +49,11 @@ class Cover extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corner = BorderRadius.circular(radius);
+    final line = whole(context, border ?? AppTheme.current.border);
     final picture = ClipRRect(
       borderRadius: corner,
+      // Acaba bajo el borde: si no, asoma por las esquinas y el borde se ve sucio.
+      clipper: line <= 0 ? null : _Inside(line / 2, radius),
       child: size == null
           ? AspectRatio(
               aspectRatio: 1,
@@ -58,13 +63,12 @@ class Cover extends StatelessWidget {
             )
           : SizedBox.square(dimension: size, child: _image(context, size!)),
     );
-    final line = border ?? AppTheme.current.border;
     if (line <= 0) return picture;
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: corner,
-        border: Border.all(color: Tones.text, width: line),
+        border: Border.all(color: Tones.line, width: line),
       ),
       child: picture,
     );
@@ -109,4 +113,20 @@ class Cover extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Inside extends CustomClipper<RRect> {
+  const _Inside(this.inset, this.radius);
+
+  final double inset;
+  final double radius;
+
+  @override
+  RRect getClip(Size size) => RRect.fromRectAndRadius(
+    (Offset.zero & size).deflate(inset),
+    Radius.circular(max(0, radius - inset)),
+  );
+
+  @override
+  bool shouldReclip(_Inside old) => old.inset != inset || old.radius != radius;
 }

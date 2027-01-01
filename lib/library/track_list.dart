@@ -1,7 +1,6 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 
+import '../app/crisp_scroll.dart';
 import '../app/scope.dart';
 import '../app/words.dart';
 import '../src/rust/api/library.dart';
@@ -53,9 +52,16 @@ class TrackSliver extends StatelessWidget {
 
   static double get rowHeight => AppTheme.current.density.row;
 
-  /// Con letra muy grande crece, en lugar de cortar el texto.
-  static double heightOf(BuildContext context) =>
-      max(rowHeight, MediaQuery.textScalerOf(context).scale(1) * 39 + 4);
+  static double heightOf(BuildContext context) => grown(context, rowHeight);
+
+  /// Con letra muy grande una fila crece, en lugar de cortar el texto. Lo mismo por arriba que por
+  /// abajo, para que la carátula siga en píxeles enteros.
+  static double grown(BuildContext context, double height) {
+    final text = MediaQuery.textScalerOf(context).scale(1) * 39 + 4;
+    return text <= height
+        ? height
+        : height + 2 * whole(context, (text - height) / 2);
+  }
 
   @override
   Widget build(BuildContext context) {

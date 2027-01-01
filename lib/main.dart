@@ -123,6 +123,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     widget.themes.addListener(_repaint);
+    widget.player.addListener(_wear);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -130,8 +131,11 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.themes.removeListener(_repaint);
+    widget.player.removeListener(_wear);
     super.dispose();
   }
+
+  void _wear() => widget.themes.wear(widget.player.current?.color);
 
   @override
   void didChangePlatformBrightness() => unawaited(

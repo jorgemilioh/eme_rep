@@ -515,10 +515,11 @@ impl Db {
         )
     }
 
-    /// Las que existan, en el orden pedido.
+    /// Las que existan, en el orden pedido. `CROSS` obliga a SQLite a partir de la lista: por su
+    /// cuenta recorría la lista entera por cada canción.
     pub fn tracks_by_id(&self, ids: &[i64]) -> Result<Vec<Track>> {
         let sql = format!(
-            "SELECT {COLUMNS} FROM json_each(?1) j JOIN track t ON t.id = j.value \
+            "SELECT {COLUMNS} FROM json_each(?1) j CROSS JOIN track t ON t.id = j.value \
              WHERE t.missing = 0 ORDER BY j.key"
         );
         let mut stmt = self.conn.prepare_cached(&sql)?;
@@ -1121,7 +1122,7 @@ impl Db {
     pub fn groups(&self, ids: &[i64]) -> Result<Vec<Vec<i64>>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT group_concat(t.id ORDER BY t.disc_no, t.track_no, t.id)
-             FROM json_each(?1) j JOIN track t ON t.id = j.value
+             FROM json_each(?1) j CROSS JOIN track t ON t.id = j.value
              WHERE t.missing = 0
              GROUP BY coalesce(t.album_key, t.id)
              ORDER BY min(t.album) = '', min(t.album) COLLATE HUMANO, min(t.id)",
@@ -1424,6 +1425,23 @@ mod tests {
 
     fn titles(tracks: Vec<Track>) -> Vec<String> {
         tracks.into_iter().map(|t| t.title).collect()
+    }
+
+    #[test]
+    fn leer_muchas_por_su_numero_no_recorre_la_lista_cada_vez() {
+        let db = Db::in_memory().unwrap();
+        db.conn.execute_batch("BEGIN").unwrap();
+        for i in 0..5000 {
+            add(&db, &format!("{i}.mp3"), &format!("C{i}"), "A", "B");
+        }
+        db.conn.execute_batch("COMMIT").unwrap();
+        let ids: Vec<i64> = (1..=5000).rev().collect();
+        let start = std::time::Instant::now();
+        let found = db.tracks_by_id(&ids).unwrap();
+        db.groups(&ids).unwrap();
+        // Bien son centésimas; recorriéndola cada vez, varios segundos.
+        assert!(start.elapsed().as_millis() < 1000, "{:?}", start.elapsed());
+        assert!(found.iter().map(|t| t.id).eq(ids));
     }
 
     #[test]
